@@ -9,21 +9,21 @@
  *     TreeNode(int x, TreeNode *left, TreeNode *right) : val(x), left(left), right(right) {}
  * };
  */
+
 class Solution {
 private:
-    TreeNode*first;
-    TreeNode*prev;
-    TreeNode*middle;
-    TreeNode*last;
-    void inorder(TreeNode*root){
+    TreeNode *prev, *first, *last, *middle;
+    void inorder(TreeNode* root){
         if(!root)return;
         inorder(root->left);
-        if(prev && root->val<prev->val){
+        if(prev && prev->val > root->val){
             if(!first){
                 first = prev;
                 middle = root;
             }
-            else last = root;
+            else{
+                last = root;
+            }
         }
         prev = root;
         inorder(root->right);
@@ -33,9 +33,7 @@ public:
         first = last = middle = nullptr;
         prev = new TreeNode(INT_MIN);
         inorder(root);
-        if(first && last) swap(first->val, last->val);
-        else if(first && middle) swap(first->val, middle->val);
+        if(first && last)swap(first->val, last->val);
+        else if(first && middle)swap(first->val, middle->val);
     }
 };
-// Time complexity O(n)
-// Space Complexity (1)
