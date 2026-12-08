@@ -33,10 +33,6 @@ public:
                 if(node->right)q.push(node->right);
                 if(node->left)q.push(node->left);
             }
-            // for(int i=0; i<level.size()-1; i++){
-            //     level[i]->next = level[i+1];
-            // }
-            // level[level.size()-1]->next = nullptr;
         }
         return root;
     }
