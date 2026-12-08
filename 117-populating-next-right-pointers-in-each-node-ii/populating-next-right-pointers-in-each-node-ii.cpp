@@ -25,17 +25,18 @@ public:
         while(!q.empty()){
             int sz = q.size();
             vector<Node*>level;
+            Node* rightNode = nullptr;
             while(sz--){
-                auto node = q.front();
-                q.pop();
-                level.push_back(node);
-                if(node->left)q.push(node->left);
+                auto node = q.front();q.pop();
+                node->next = rightNode;
+                rightNode = node;
                 if(node->right)q.push(node->right);
+                if(node->left)q.push(node->left);
             }
-            for(int i=0; i<level.size()-1; i++){
-                level[i]->next = level[i+1];
-            }
-            level[level.size()-1]->next = nullptr;
+            // for(int i=0; i<level.size()-1; i++){
+            //     level[i]->next = level[i+1];
+            // }
+            // level[level.size()-1]->next = nullptr;
         }
         return root;
     }
