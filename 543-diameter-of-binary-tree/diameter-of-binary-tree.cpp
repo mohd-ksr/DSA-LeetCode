@@ -10,18 +10,18 @@
  * };
  */
 class Solution {
-private:    
-    int dfs(TreeNode* root, int &ans){
+private:
+    int ans = 0;
+    int solve(TreeNode*root){
         if(!root)return 0;
-        int l = dfs(root->left, ans);
-        int r = dfs(root->right, ans);
-        ans = max(ans, 1+l+r);
-        return 1+max(l,r);
+        int left = solve(root->left);
+        int right = solve(root->right);
+        ans = max(ans, 1+left+right);
+        return 1+max(left, right);
     }
 public:
     int diameterOfBinaryTree(TreeNode* root) {
-        int ans = INT_MIN;
-        dfs(root, ans);
+        solve(root);
         return ans-1;
     }
 };
