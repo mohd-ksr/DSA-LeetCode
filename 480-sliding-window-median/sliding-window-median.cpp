@@ -1,52 +1,59 @@
 class Solution {
 public:
     vector<double> medianSlidingWindow(vector<int>& nums, int k) {
-        int n = nums.size();
+        multiset<int>left,right;
         vector<double>ans;
-        int i=0, j=0;
-        multiset<int>left, right;
-        while(j<n){
+        int n = nums.size();
+        for(int i=0; i<n; i++){
             // inserting
             if(left.size() <= right.size()){
-                left.insert(nums[j]);
+                left.insert(nums[i]);
             }
             else{
-                right.insert(nums[j]);
+                right.insert(nums[i]);
             }
-
-            // balancing
+            // balancening
             int leftSize = left.size();
             int rightSize = right.size();
-            while(leftSize > 0 && rightSize > 0){
-                int leftMax = *left.rbegin();
-                int rightMin = *right.begin();
-                if(leftMax > rightMin){
-                    left.insert(rightMin);
-                    right.insert(leftMax);
-                    left.erase(left.find(leftMax));
-                    right.erase(right.find(rightMin));
-                }
-                else break;
+            int leftMax = *left.rbegin();
+            int rightMin = *right.begin();
+            while(leftSize > 0 && rightSize > 0 && leftMax > rightMin){
+                //swapping;
+                left.insert(rightMin);
+                right.insert(leftMax);
+                //deleting
+                left.erase(left.find(leftMax));
+                right.erase(right.find(rightMin));
+                //re-assigning
+                leftMax = *left.rbegin();
+                rightMin = *right.begin();
             }
 
-            if(j-i+1 == k){
-                if(k&1){
-                    ans.push_back(*left.rbegin());
+            //found k size window
+            if(left.size()+right.size() == k){
+                //calcualte median
+                if(k%2==0){
+                    //even size window case
+                    double a = *left.rbegin();
+                    double b = *right.begin();
+                    double median = (a+b)/2.0;
+                    ans.push_back(median);
                 }
                 else{
-                    double l = *left.rbegin();
-                    double r = *right.begin();
-                    ans.push_back((l+r)/2);
+                    //odd size window case
+                    double median = *left.rbegin();
+                    ans.push_back(median);
                 }
-                if(left.find(nums[i])!=left.end()){
-                    left.erase(left.find(nums[i]));
+
+                //removing last element from window;
+                int valToRemove = nums[i+1-k];
+                if(left.count(valToRemove)){
+                    left.erase(left.find(valToRemove));
                 }
                 else{
-                    right.erase(right.find(nums[i]));
+                    right.erase(right.find(valToRemove));
                 }
-                i++;
             }
-            j++;
         }
         return ans;
     }
