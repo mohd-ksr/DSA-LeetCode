@@ -1,43 +1,45 @@
 class Solution {
-public:
-    vector<vector<int>> findFarmland(vector<vector<int>>& land) {
-        vector<vector<bool>> visited(land.size(), vector<bool>(land[0].size(), false));
-        vector<vector<int>> ans;
-        for (int row1 = 0; row1 < land.size(); row1++) {
-            for (int col1 = 0; col1 < land[0].size(); col1++) {
-                if (land[row1][col1] && !visited[row1][col1]) {
-                    int row2 = 0, col2 = 0;
-                    DFS(land, visited, row1, col1, row2, col2);
-                    ans.push_back({row1, col1, row2, col2});
+private:
+    int r,c;
+    pair<int, int>bfs(int i, int j, vector<vector<int>>& land){
+        int r2 = i;
+        int c2 = j;
+        int dx[] = {0, 1};
+        int dy[] = {1, 0};
+        queue<pair<int, int>>q;
+        q.push({i, j});
+        land[i][j]=0;
+        while(!q.empty()){
+            auto [x, y] = q.front();
+            q.pop();
+            for(int k=0; k<2; k++){
+                int nx = x + dx[k];
+                int ny = y + dy[k];
+                if(nx<r && ny<c && land[nx][ny]==1){
+                    land[nx][ny]=0;
+                    q.push({nx, ny});
+                    r2 = max(r2, nx);
+                    c2 = max(c2, ny);
                 }
             }
         }
-        
-        return ans;
+        return {r2, c2};
     }
-
-private:
-    // The four directions in which traversal will be done.
-    int dirs[4][2] = {{-1, 0}, {0, -1}, {0, 1}, {1, 0}};
-    // Returns true if the coordinate is within the boundary of the matrix.
-    bool isWithinFarm(int x, int y, int N, int M) {
-        return x >= 0 && x < N && y >= 0 && y < M;
-    }
-    
-    void DFS(vector<vector<int>>& land, vector<vector<bool>>& visited, int x, int y, int& row2,
-        int& col2) {
-        visited[x][y] = true;
-        // Maximum x and y for the bottom right cell.
-        row2 = max(row2, x); col2 = max(col2, y);
-        
-        for (auto dir : dirs) {
-            // Neighbor cell coordinates.
-            int newX = x + dir[0], newY = y + dir[1];
-            // If the neighbor is within the matrix and is a farmland cell and is not visited yet.
-            if (isWithinFarm(newX, newY, land.size(), land[0].size()) && !visited[newX][newY]
-                    && land[newX][newY]) {
-                DFS(land, visited, newX, newY, row2, col2);
+public:
+    vector<vector<int>> findFarmland(vector<vector<int>>& land) {
+        r = land.size();
+        c = land[0].size();
+        vector<vector<int>>ans;
+        for(int i=0; i<r; i++){
+            for(int j=0; j<c; j++){
+                if(land[i][j]==1){
+                    int r1 = i;
+                    int c1 = j;
+                    auto [r2, c2] = bfs(i, j, land);
+                    ans.push_back({r1, c1, r2, c2});
+                }
             }
         }
-    }    
+        return ans;
+    }
 };
