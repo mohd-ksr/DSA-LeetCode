@@ -1,46 +1,68 @@
 class Solution {
+private:
+    int calucateAns(int previousLeft, int previousRight, int left, int right, vector<int>& nums){
+        int leftLen = previousRight - previousLeft + 1;
+        int rightLen = right - left + 1;
+        int maxi;
+        if(leftLen==1 || rightLen==1){
+            maxi = max(leftLen, rightLen)+1;
+        }
+        else{
+            int leftLast = nums[previousRight];
+            int leftSecondLast = nums[previousRight-1];
+            int rightFirst = nums[left];
+            int rightSecond = nums[left+1];
+            if(leftLast<=rightSecond || leftSecondLast<=rightFirst){
+                maxi = leftLen+rightLen;
+            }
+            else{
+                maxi = max(leftLen, rightLen)+1;
+            }
+        }
+        return maxi;
+    }
 public:
     int longestSubarray(vector<int>& nums) {
         int n = nums.size();
-        vector<vector<int>>ranges;
+        // starting index of each valid subarray
         int start=0;
-        int prev = nums[0];
+        // ending index of each valid subarray
         int end=1;
-        int maxi = 0;
+
+        int prev = nums[0];
+
+        int maxi = 1;
+
+        int previousLeft = -1;
+        int previousRight = -1;
         while(end<n){
-            if(prev > nums[end]){
-                ranges.push_back({start, end-1});
-                maxi = max(maxi, end-start);
+            int curr = nums[end];
+            if(prev > curr){
+                // we got an breaking point for valid subarray
+                if(previousLeft!=-1){
+                    // previously we got an valid subarray
+                    maxi = max(maxi, calucateAns(previousLeft, previousRight, start, end-1, nums));
+                }
+                // set range for this valid subarray
+                previousLeft = start;
+                previousRight = end-1;
+                // Shift start to starting index of next valid subarray
                 start = end;
             }
-            prev = nums[end];
-            end++;
-        }
-        ranges.push_back({start, end-1});
-        maxi = max(maxi, end-start);
-        int sz = ranges.size();
-        for(int i=1; i<sz; i++){
-            int l1 = ranges[i-1][0];
-            int r1 = ranges[i-1][1];
-            int len1 = r1-l1+1;
 
-            int l2 = ranges[i][0];
-            int r2 = ranges[i][1];
-            int len2 = r2-l2+1;
-            if(len1==1 || len2==1){
-                maxi = max(maxi, max(len1, len2)+1);
-            }
-            else{
-                int leftLast = nums[r1];
-                int leftSecondLast = nums[r1-1];
-                int rightFirst = nums[l2];
-                int rightSecond = nums[l2+1];
-                if(leftLast<=rightSecond || leftSecondLast<=rightFirst){
-                    maxi = max(maxi, len1+len2);
+            prev = curr;
+            end++;
+
+            if(end==n){
+                if(previousLeft==-1){
+                    // full array is non-decreasing
+                    maxi = n;
                 }
                 else{
-                    maxi = max(maxi, max(len1, len2)+1);
+                    // calculate for last 2 valid subarrays
+                    maxi = max(maxi, calucateAns(previousLeft, previousRight, start, end-1, nums));
                 }
+                
             }
         }
         return maxi; 
