@@ -11,16 +11,21 @@
 class Solution {
 public:
     ListNode* modifiedList(vector<int>& nums, ListNode* head) {
-        unordered_set<int>s(nums.begin(), nums.end());
-        ListNode* curr = head;
-        while(curr->next){
-            if(s.find(curr->next->val)!=s.end()){
-                curr->next=curr->next->next;
+        unordered_set<int>st;
+        for(auto it:nums)st.insert(it);
+        ListNode*temp = head;
+        ListNode*prev = head;
+        temp = temp->next;
+        while(temp){
+            if(st.count(temp->val)){
+                prev->next = temp->next;
             }
-            else curr = curr->next;
+            else{
+                prev = prev->next;
+            }
+            temp = temp->next;
         }
-        if(s.find(head->val)!=s.end())head=head->next;
+        if(st.count(head->val))head = head->next;
         return head;
     }
 };
-// Time Complexity O(n)
